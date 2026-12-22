@@ -51,6 +51,7 @@ module t;
     rand bit [15:0] queue[$];
     rand bit [15:0] queue_c[$:3];
     rand bit [15:0] assoc[int];
+    rand bit [1:0] assoc_s[string];
     rand bit [3:0] multiarr0[4], multiarr1[4];
 
     constraint c {
@@ -59,6 +60,7 @@ module t;
       unique {queue};
       unique {queue_c};
       unique {assoc};
+      unique {assoc_s};
       unique {multiarr0, multiarr1};
     }
 
@@ -67,6 +69,7 @@ module t;
       queue = {0, 0, 0, 0};
       queue_c = {0, 0, 0, 0};
       assoc = '{0: 0, 1: 0, 3: 0, 5: 0};
+      assoc_s = '{"a": 0, "b": 0, "c": 0, "d": 0};
     endfunction
 
     function void check_unique();
@@ -110,6 +113,14 @@ module t;
           end
           if (assoc[i] == assoc[j]) begin
             $error("UNIQUENESS VIOLATION: assoc[%0d] == assoc[%0d] == 0x%h", i, j, assoc[i]);
+          end
+        end
+      end
+      // string-keyed assoc array
+      foreach (assoc_s[i]) begin
+        foreach (assoc_s[j]) begin
+          if (i != j && assoc_s[i] == assoc_s[j]) begin
+            $error("UNIQUENESS VIOLATION: assoc_s[%s] == assoc_s[%s] == %0d", i, j, assoc_s[i]);
           end
         end
       end

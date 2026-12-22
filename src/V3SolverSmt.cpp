@@ -2413,6 +2413,16 @@ class ConstraintExprVisitor final : public VNVisitor {
                     continue;
                 }
 
+                if (const AstAssocArrayDType* const adtp = VN_CAST(dtypep, AssocArrayDType)) {
+                    const AstNodeDType* const keyDtp = adtp->keyDTypep()->skipRefp();
+                    if (!keyDtp->isIntegralOrPacked() && !keyDtp->isString()) {
+                        nodep->v3warn(CONSTRAINTIGN,
+                                      "Unsupported: Unique constraint on associative array with "
+                                      "index that is not integral or string");
+                        continue;
+                    }
+                }
+
                 // Ensure it is ONLY 1-D by checking that the element type is not an array/queue
                 const AstNodeDType* const subp = dtypep->subDTypep()->skipRefp();
                 if (VN_IS(subp, NodeArrayDType) || VN_IS(subp, QueueDType)
